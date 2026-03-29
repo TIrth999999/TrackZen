@@ -1,0 +1,112 @@
+﻿> Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gradle:compileKotlin UP-TO-DATE
+> Task :gradle:compileJava NO-SOURCE
+> Task :gradle:compileGroovy NO-SOURCE
+> Task :gradle:pluginDescriptors UP-TO-DATE
+> Task :gradle:processResources UP-TO-DATE
+> Task :gradle:classes UP-TO-DATE
+> Task :gradle:jar UP-TO-DATE
+
+> Task :app:signingReport
+Variant: debug
+Config: debug
+Store: C:\Users\panch\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 37:9C:7A:F3:6B:D8:E3:99:F8:01:C1:27:4E:A3:C6:17
+SHA1: 15:CE:4B:D5:F5:76:97:A1:5A:42:8C:A8:5C:B5:E6:AA:9A:7D:DB:CD
+SHA-256: 72:98:C4:17:C8:37:E2:43:BE:AE:6F:BF:81:0C:E2:65:82:8B:1B:D4:C6:10:B9:C0:E7:C6:3C:BB:FC:4E:30:A0
+Valid until: Wednesday, 15 March, 2056
+----------
+Variant: release
+Config: debug
+Store: C:\Users\panch\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 37:9C:7A:F3:6B:D8:E3:99:F8:01:C1:27:4E:A3:C6:17
+SHA1: 15:CE:4B:D5:F5:76:97:A1:5A:42:8C:A8:5C:B5:E6:AA:9A:7D:DB:CD
+SHA-256: 72:98:C4:17:C8:37:E2:43:BE:AE:6F:BF:81:0C:E2:65:82:8B:1B:D4:C6:10:B9:C0:E7:C6:3C:BB:FC:4E:30:A0
+Valid until: Wednesday, 15 March, 2056
+----------
+Variant: profile
+Config: debug
+Store: C:\Users\panch\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 37:9C:7A:F3:6B:D8:E3:99:F8:01:C1:27:4E:A3:C6:17
+SHA1: 15:CE:4B:D5:F5:76:97:A1:5A:42:8C:A8:5C:B5:E6:AA:9A:7D:DB:CD
+SHA-256: 72:98:C4:17:C8:37:E2:43:BE:AE:6F:BF:81:0C:E2:65:82:8B:1B:D4:C6:10:B9:C0:E7:C6:3C:BB:FC:4E:30:A0
+Valid until: Wednesday, 15 March, 2056
+----------
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\panch\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 37:9C:7A:F3:6B:D8:E3:99:F8:01:C1:27:4E:A3:C6:17
+SHA1: 15:CE:4B:D5:F5:76:97:A1:5A:42:8C:A8:5C:B5:E6:AA:9A:7D:DB:CD
+SHA-256: 72:98:C4:17:C8:37:E2:43:BE:AE:6F:BF:81:0C:E2:65:82:8B:1B:D4:C6:10:B9:C0:E7:C6:3C:BB:FC:4E:30:A0
+Valid until: Wednesday, 15 March, 2056
+----------
+
+> Task :cloud_firestore:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\panch\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 37:9C:7A:F3:6B:D8:E3:99:F8:01:C1:27:4E:A3:C6:17
+SHA1: 15:CE:4B:D5:F5:76:97:A1:5A:42:8C:A8:5C:B5:E6:AA:9A:7D:DB:CD
+SHA-256: 72:98:C4:17:C8:37:E2:43:BE:AE:6F:BF:81:0C:E2:65:82:8B:1B:D4:C6:10:B9:C0:E7:C6:3C:BB:FC:4E:30:A0
+Valid until: Wednesday, 15 March, 2056
+----------
+
+> Task :firebase_auth:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\panch\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 37:9C:7A:F3:6B:D8:E3:99:F8:01:C1:27:4E:A3:C6:17
+SHA1: 15:CE:4B:D5:F5:76:97:A1:5A:42:8C:A8:5C:B5:E6:AA:9A:7D:DB:CD
+SHA-256: 72:98:C4:17:C8:37:E2:43:BE:AE:6F:BF:81:0C:E2:65:82:8B:1B:D4:C6:10:B9:C0:E7:C6:3C:BB:FC:4E:30:A0
+Valid until: Wednesday, 15 March, 2056
+----------
+
+> Task :firebase_core:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\panch\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 37:9C:7A:F3:6B:D8:E3:99:F8:01:C1:27:4E:A3:C6:17
+SHA1: 15:CE:4B:D5:F5:76:97:A1:5A:42:8C:A8:5C:B5:E6:AA:9A:7D:DB:CD
+SHA-256: 72:98:C4:17:C8:37:E2:43:BE:AE:6F:BF:81:0C:E2:65:82:8B:1B:D4:C6:10:B9:C0:E7:C6:3C:BB:FC:4E:30:A0
+Valid until: Wednesday, 15 March, 2056
+----------
+
+> Task :firebase_messaging:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\panch\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 37:9C:7A:F3:6B:D8:E3:99:F8:01:C1:27:4E:A3:C6:17
+SHA1: 15:CE:4B:D5:F5:76:97:A1:5A:42:8C:A8:5C:B5:E6:AA:9A:7D:DB:CD
+SHA-256: 72:98:C4:17:C8:37:E2:43:BE:AE:6F:BF:81:0C:E2:65:82:8B:1B:D4:C6:10:B9:C0:E7:C6:3C:BB:FC:4E:30:A0
+Valid until: Wednesday, 15 March, 2056
+----------
+
+> Task :geolocator_android:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\panch\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 37:9C:7A:F3:6B:D8:E3:99:F8:01:C1:27:4E:A3:C6:17
+SHA1: 15:CE:4B:D5:F5:76:97:A1:5A:42:8C:A8:5C:B5:E6:AA:9A:7D:DB:CD
+SHA-256: 72:98:C4:17:C8:37:E2:43:BE:AE:6F:BF:81:0C:E2:65:82:8B:1B:D4:C6:10:B9:C0:E7:C6:3C:BB:FC:4E:30:A0
+Valid until: Wednesday, 15 March, 2056
+----------
+
+[Incubating] Problems report is available at: file:///C:/Users/panch/Desktop/TrackZen/TrackZen/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 5s
+10 actionable tasks: 6 executed, 4 up-to-date

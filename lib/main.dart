@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'core/constants/firebase_config.dart';
+
 import 'presentation/providers/auth_provider.dart';
 import 'presentation/screens/login_screen.dart';
 import 'presentation/screens/admin_dashboard.dart';
@@ -10,9 +10,7 @@ import 'domain/entities/user_entity.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: FirebaseConfig.android,
-  );
+  await Firebase.initializeApp();
   runApp(const ProviderScope(child: TrackZenApp()));
 }
 

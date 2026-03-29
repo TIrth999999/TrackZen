@@ -20,7 +20,17 @@ class FirebaseAuthRepository implements IAuthRepository {
         password: password,
       );
       if (credential.user != null) {
-        return await _userRepository.getUser(credential.user!.uid);
+        var userEnt = await _userRepository.getUser(credential.user!.uid);
+        if (userEnt == null) {
+          // Auto-create missing Firestore Document if not present!
+          userEnt = UserEntity(
+            userId: credential.user!.uid,
+            name: email.split('@')[0],
+            role: email.contains('admin') ? UserRole.admin : UserRole.marketing,
+          );
+          await _userRepository.updateUser(userEnt);
+        }
+        return userEnt;
       }
     } catch (e) {
       // Handle login error
@@ -38,7 +48,17 @@ class FirebaseAuthRepository implements IAuthRepository {
   Future<UserEntity?> getCurrentUser() async {
     final user = _auth.currentUser;
     if (user != null) {
-      return await _userRepository.getUser(user.uid);
+      var userEnt = await _userRepository.getUser(user.uid);
+      if (userEnt == null) {
+        // Auto-create missing Firestore Document for persistent sessions
+        userEnt = UserEntity(
+          userId: user.uid,
+          name: user.email?.split('@')[0] ?? 'User',
+          role: (user.email ?? '').contains('admin') ? UserRole.admin : UserRole.marketing,
+        );
+        await _userRepository.updateUser(userEnt);
+      }
+      return userEnt;
     }
     return null;
   }

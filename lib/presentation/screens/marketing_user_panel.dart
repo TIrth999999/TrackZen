@@ -5,6 +5,7 @@ import '../providers/auth_provider.dart';
 import '../providers/tracking_provider.dart';
 import '../providers/location_provider.dart';
 import '../providers/event_provider.dart';
+import '../providers/user_provider.dart';
 import '../../domain/entities/event_entity.dart';
 
 class MarketingUserPanel extends ConsumerStatefulWidget {
@@ -16,6 +17,18 @@ class MarketingUserPanel extends ConsumerStatefulWidget {
 
 class _MarketingUserPanelState extends ConsumerState<MarketingUserPanel> {
   final _uuid = const Uuid();
+
+  @override
+  void initState() {
+    super.initState();
+    // Prompt for location permissions immediately on login
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final hasPerm = await ref.read(locationRepositoryProvider).checkPermissions();
+      if (!hasPerm) {
+        await ref.read(locationRepositoryProvider).requestPermissions();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +81,7 @@ class _MarketingUserPanelState extends ConsumerState<MarketingUserPanel> {
                           value: isOnDuty,
                           onChanged: (value) async {
                             final hasPermission = await ref.read(locationPermissionProvider.future);
+                            if (!mounted) return;
                             if (hasPermission && user != null) {
                               ref.read(dutyStatusProvider.notifier).state = value;
                               await ref.read(userRepositoryProvider).updateDutyStatus(user.userId, value);
@@ -75,6 +89,9 @@ class _MarketingUserPanelState extends ConsumerState<MarketingUserPanel> {
                               // Log Event
                               final pos = await ref.read(locationRepositoryProvider).getCurrentLocation();
                               if (pos != null) {
+                                // Update user location immediately!
+                                await ref.read(userRepositoryProvider).updateLocation(user.userId, pos.latitude, pos.longitude);
+                                
                                 await ref.read(eventRepositoryProvider).logEvent(EventEntity(
                                   id: _uuid.v4(),
                                   userId: user.userId,
@@ -124,6 +141,7 @@ class _MarketingUserPanelState extends ConsumerState<MarketingUserPanel> {
             ElevatedButton.icon(
               onPressed: () async {
                 final pos = await ref.read(locationRepositoryProvider).getCurrentLocation();
+                if (!mounted) return;
                 if (pos != null && user != null) {
                   await ref.read(userRepositoryProvider).updateLocation(user.userId, pos.latitude, pos.longitude);
                   
