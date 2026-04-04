@@ -22,7 +22,9 @@ UserEntity _$UserEntityFromJson(Map<String, dynamic> json) {
 mixin _$UserEntity {
   String get userId => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
+  String get email => throw _privateConstructorUsedError;
   UserRole get role => throw _privateConstructorUsedError;
+  String? get organizationId => throw _privateConstructorUsedError;
   bool get isOnDuty => throw _privateConstructorUsedError;
   double? get latitude => throw _privateConstructorUsedError;
   double? get longitude => throw _privateConstructorUsedError;
@@ -48,7 +50,9 @@ abstract class $UserEntityCopyWith<$Res> {
   $Res call(
       {String userId,
       String name,
+      String email,
       UserRole role,
+      String? organizationId,
       bool isOnDuty,
       double? latitude,
       double? longitude,
@@ -72,7 +76,9 @@ class _$UserEntityCopyWithImpl<$Res, $Val extends UserEntity>
   $Res call({
     Object? userId = null,
     Object? name = null,
+    Object? email = null,
     Object? role = null,
+    Object? organizationId = freezed,
     Object? isOnDuty = null,
     Object? latitude = freezed,
     Object? longitude = freezed,
@@ -87,10 +93,18 @@ class _$UserEntityCopyWithImpl<$Res, $Val extends UserEntity>
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
+      email: null == email
+          ? _value.email
+          : email // ignore: cast_nullable_to_non_nullable
+              as String,
       role: null == role
           ? _value.role
           : role // ignore: cast_nullable_to_non_nullable
               as UserRole,
+      organizationId: freezed == organizationId
+          ? _value.organizationId
+          : organizationId // ignore: cast_nullable_to_non_nullable
+              as String?,
       isOnDuty: null == isOnDuty
           ? _value.isOnDuty
           : isOnDuty // ignore: cast_nullable_to_non_nullable
@@ -122,7 +136,9 @@ abstract class _$$UserEntityImplCopyWith<$Res>
   $Res call(
       {String userId,
       String name,
+      String email,
       UserRole role,
+      String? organizationId,
       bool isOnDuty,
       double? latitude,
       double? longitude,
@@ -144,7 +160,9 @@ class __$$UserEntityImplCopyWithImpl<$Res>
   $Res call({
     Object? userId = null,
     Object? name = null,
+    Object? email = null,
     Object? role = null,
+    Object? organizationId = freezed,
     Object? isOnDuty = null,
     Object? latitude = freezed,
     Object? longitude = freezed,
@@ -159,10 +177,18 @@ class __$$UserEntityImplCopyWithImpl<$Res>
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
+      email: null == email
+          ? _value.email
+          : email // ignore: cast_nullable_to_non_nullable
+              as String,
       role: null == role
           ? _value.role
           : role // ignore: cast_nullable_to_non_nullable
               as UserRole,
+      organizationId: freezed == organizationId
+          ? _value.organizationId
+          : organizationId // ignore: cast_nullable_to_non_nullable
+              as String?,
       isOnDuty: null == isOnDuty
           ? _value.isOnDuty
           : isOnDuty // ignore: cast_nullable_to_non_nullable
@@ -189,7 +215,9 @@ class _$UserEntityImpl implements _UserEntity {
   const _$UserEntityImpl(
       {required this.userId,
       required this.name,
-      required this.role,
+      required this.email,
+      this.role = UserRole.employee,
+      this.organizationId,
       this.isOnDuty = false,
       this.latitude,
       this.longitude,
@@ -203,7 +231,12 @@ class _$UserEntityImpl implements _UserEntity {
   @override
   final String name;
   @override
+  final String email;
+  @override
+  @JsonKey()
   final UserRole role;
+  @override
+  final String? organizationId;
   @override
   @JsonKey()
   final bool isOnDuty;
@@ -217,7 +250,7 @@ class _$UserEntityImpl implements _UserEntity {
 
   @override
   String toString() {
-    return 'UserEntity(userId: $userId, name: $name, role: $role, isOnDuty: $isOnDuty, latitude: $latitude, longitude: $longitude, lastUpdated: $lastUpdated)';
+    return 'UserEntity(userId: $userId, name: $name, email: $email, role: $role, organizationId: $organizationId, isOnDuty: $isOnDuty, latitude: $latitude, longitude: $longitude, lastUpdated: $lastUpdated)';
   }
 
   @override
@@ -227,7 +260,10 @@ class _$UserEntityImpl implements _UserEntity {
             other is _$UserEntityImpl &&
             (identical(other.userId, userId) || other.userId == userId) &&
             (identical(other.name, name) || other.name == name) &&
+            (identical(other.email, email) || other.email == email) &&
             (identical(other.role, role) || other.role == role) &&
+            (identical(other.organizationId, organizationId) ||
+                other.organizationId == organizationId) &&
             (identical(other.isOnDuty, isOnDuty) ||
                 other.isOnDuty == isOnDuty) &&
             (identical(other.latitude, latitude) ||
@@ -240,8 +276,8 @@ class _$UserEntityImpl implements _UserEntity {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, userId, name, role, isOnDuty,
-      latitude, longitude, lastUpdated);
+  int get hashCode => Object.hash(runtimeType, userId, name, email, role,
+      organizationId, isOnDuty, latitude, longitude, lastUpdated);
 
   /// Create a copy of UserEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -263,7 +299,9 @@ abstract class _UserEntity implements UserEntity {
   const factory _UserEntity(
           {required final String userId,
           required final String name,
-          required final UserRole role,
+          required final String email,
+          final UserRole role,
+          final String? organizationId,
           final bool isOnDuty,
           final double? latitude,
           final double? longitude,
@@ -278,7 +316,11 @@ abstract class _UserEntity implements UserEntity {
   @override
   String get name;
   @override
+  String get email;
+  @override
   UserRole get role;
+  @override
+  String? get organizationId;
   @override
   bool get isOnDuty;
   @override

@@ -41,6 +41,18 @@ class FirestoreUserRepository implements IUserRepository {
   }
 
   @override
+  Stream<List<UserEntity>> streamUsersInOrganization(String organizationId) {
+    return _users
+        .where('organizationId', isEqualTo: organizationId)
+        .snapshots()
+        .map((snapshot) {
+      return snapshot.docs
+          .map((doc) => UserEntity.fromJson(doc.data()))
+          .toList();
+    });
+  }
+
+  @override
   Future<void> updateLocation(String userId, double lat, double lng) async {
     await _users.doc(userId).update({
       'latitude': lat,

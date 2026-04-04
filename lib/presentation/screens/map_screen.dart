@@ -1,185 +1,252 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_map_animations/flutter_map_animations.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import '../providers/user_provider.dart';
+import '../providers/auth_provider.dart';
 import '../../domain/entities/user_entity.dart';
 
-class MapScreen extends ConsumerStatefulWidget {
-  const MapScreen({super.key});
+class MapScreen extends ConsumerWidget {
+  /// When [isEmbedded] is true, the map is shown inside another scaffold
+  /// (admin/employee bottom nav) so we don't show our own AppBar.
+  final bool isEmbedded;
+
+  const MapScreen({super.key, this.isEmbedded = false});
 
   @override
-  ConsumerState<MapScreen> createState() => _MapScreenState();
-}
-
-class _MapScreenState extends ConsumerState<MapScreen> with TickerProviderStateMixin {
-  late final _mapController = AnimatedMapController(vsync: this);
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final usersAsync = ref.watch(allUsersProvider);
+    final currentUser = ref.watch(currentUserProvider).value;
+    final isAdmin = currentUser?.role == UserRole.admin;
 
-    // Automatically follow the first employee if zero were visible before
-    ref.listen<AsyncValue<List<UserEntity>>>(allUsersProvider, (prev, next) {
-      if (next is AsyncData<List<UserEntity>>) {
-        final users = next.value.where((u) => u.latitude != null && u.longitude != null && u.isOnDuty).toList();
-        if (users.isNotEmpty) {
-          final prevActive = prev?.asData?.value.where((u) => u.latitude != null && u.longitude != null && u.isOnDuty).toList() ?? [];
-          if (prevActive.isEmpty) {
-            _mapController.animateTo(
-              dest: LatLng(users.first.latitude!, users.first.longitude!),
-              zoom: 15.0,
-            );
-          }
-        }
-      }
-    });
+    Widget body = usersAsync.when(
+      data: (users) {
+        // Admin sees all employees; employee sees only themselves
+        final List<UserEntity> trackableUsers = isAdmin
+            ? users.where((u) => u.role != UserRole.admin).toList()
+            : users.where((u) => u.userId == currentUser?.userId).toList();
+
+        final activeUsers = trackableUsers
+            .where((u) => u.latitude != null && u.longitude != null)
+            .toList();
+
+        final mapCenter = activeUsers.isNotEmpty
+            ? LatLng(activeUsers.first.latitude!, activeUsers.first.longitude!)
+            : const LatLng(20.5937, 78.9629); // Center of India as default
+
+        return Stack(
+          children: [
+            FlutterMap(
+              options: MapOptions(
+                initialCenter: mapCenter,
+                initialZoom: activeUsers.length == 1 ? 14.0 : 5.0,
+                interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.all,
+                ),
+              ),
+              children: [
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.trackzen.app',
+                  maxZoom: 19,
+                ),
+                MarkerLayer(
+                  markers: activeUsers.map((user) {
+                    final isOnDuty = user.isOnDuty;
+                    return Marker(
+                      point: LatLng(user.latitude!, user.longitude!),
+                      width: 120,
+                      height: 80,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Name tag
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(10),
+                              boxShadow: const [
+                                BoxShadow(blurRadius: 6, color: Colors.black26),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: isOnDuty ? const Color(0xFF4CAF50) : Colors.grey,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    user.name,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF0D2137),
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Pin
+                          Icon(
+                            Icons.location_pin,
+                            size: 36,
+                            color: isOnDuty ? const Color(0xFF1565C0) : Colors.red,
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+
+            // Legend overlay
+            Positioned(
+              top: 12,
+              right: 12,
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 12,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${activeUsers.length} on map',
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        color: const Color(0xFF0D2137),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _LegendItem(
+                      color: const Color(0xFF1565C0),
+                      label: 'On Duty',
+                    ),
+                    const SizedBox(height: 4),
+                    _LegendItem(
+                      color: Colors.red,
+                      label: 'Off Duty',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Empty state overlay
+            if (activeUsers.isEmpty)
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.all(32),
+                  padding: const EdgeInsets.all(28),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 20,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.location_searching_rounded,
+                        size: 56,
+                        color: Color(0xFF1565C0),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'No Active Locations',
+                        style: GoogleFonts.inter(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF0D2137),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        isAdmin
+                            ? 'Team members will appear here when they enable duty status'
+                            : 'Enable duty status to see your location on the map',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: Colors.grey[500],
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+      loading: () => const Center(
+        child: CircularProgressIndicator(color: Color(0xFF1565C0)),
+      ),
+      error: (e, s) => Center(
+        child: Text('Error loading locations: $e'),
+      ),
+    );
+
+    if (isEmbedded) return body;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Live Tracking Map'),
-        elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-      ),
-      body: usersAsync.when(
-        data: (users) {
-          final activeUsers = users.where((u) => u.latitude != null && u.longitude != null && u.isOnDuty).toList();
-          
-          return Stack(
-            children: [
-              FlutterMap(
-                mapController: _mapController.mapController,
-                options: MapOptions(
-                  initialCenter: activeUsers.isNotEmpty
-                      ? LatLng(activeUsers.first.latitude!, activeUsers.first.longitude!)
-                      : const LatLng(20.5937, 78.9629), // Default to India center
-                  initialZoom: 12.0,
-                  interactionOptions: const InteractionOptions(flags: InteractiveFlag.all),
-                ),
-                children: [
-                  TileLayer(
-                    urlTemplate: 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-                    userAgentPackageName: 'com.trackzen.app',
-                  ),
-                  MarkerLayer(
-                    markers: activeUsers.map((user) {
-                      return Marker(
-                        point: LatLng(user.latitude!, user.longitude!),
-                        width: 100,
-                        height: 100,
-                        rotate: true,
-                        child: _buildLiveMarker(user),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
-              if (activeUsers.isEmpty)
-                Container(
-                  color: Colors.black.withOpacity(0.05),
-                  child: const Center(
-                    child: Card(
-                      child: Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Text('Waiting for active employees to turn ON duty...', style: TextStyle(fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
-        loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (e, s) => Scaffold(body: Center(child: Text('Error: $e'))),
-      ),
-      floatingActionButton: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          FloatingActionButton(
-            heroTag: 'zoom_in',
-            onPressed: () => _mapController.animatedZoomIn(),
-            child: const Icon(Icons.add),
-          ),
-          const SizedBox(height: 8),
-          FloatingActionButton(
-            heroTag: 'zoom_out',
-            onPressed: () => _mapController.animatedZoomOut(),
-            child: const Icon(Icons.remove),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLiveMarker(user) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6)],
-          ),
-          child: Text(
-            user.name,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-          ),
+        title: Text(
+          isAdmin ? 'Live Team Map' : 'My Location',
+          style: GoogleFonts.inter(fontWeight: FontWeight.w700),
         ),
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            _PulseCircle(color: user.isOnDuty ? Colors.green : Colors.red),
-            const Icon(
-              Icons.location_on,
-              size: 36,
-              color: Colors.redAccent,
-            ),
-          ],
-        ),
-      ],
+      ),
+      body: body,
     );
   }
 }
 
-class _PulseCircle extends StatefulWidget {
+class _LegendItem extends StatelessWidget {
   final Color color;
-  const _PulseCircle({required this.color});
+  final String label;
 
-  @override
-  State<_PulseCircle> createState() => _PulseCircleState();
-}
-
-class _PulseCircleState extends State<_PulseCircle> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  const _LegendItem({required this.color, required this.label});
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: Tween(begin: 0.5, end: 0.0).animate(_controller),
-      child: ScaleTransition(
-        scale: Tween(begin: 0.5, end: 2.0).animate(_controller),
-        child: Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color.withOpacity(0.5)),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.location_pin, color: color, size: 14),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: GoogleFonts.inter(fontSize: 10, color: Colors.grey[600]),
         ),
-      ),
+      ],
     );
   }
 }
